@@ -107,8 +107,7 @@ bindkey '^F' backward-kill-shell
 bindkey '^U' backward-kill-line
 
 # command-line fuzzy finder
-source ~/dotfiles/fzf/shell/completion.zsh
-source ~/dotfiles/fzf/shell/key-bindings.zsh
+source <(fzf --zsh)
 source ~/dotfiles/zsh/fzf-remove-history-entry/fzf-remove-history-entry.plugin.zsh
 
 source ~/dotfiles/fzf-tab/fzf-tab.plugin.zsh
