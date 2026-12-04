@@ -1,17 +1,15 @@
 #!/bin/bash
 set -Eeo pipefail
 
-# listens at the specified port and copies everything that arrives to the clipboard
+# listens at the specified unix socket and copies everything that arrives to the clipboard
 # based on: https://stackoverflow.com/a/46542771/5768147
+# a unix socket in the user's runtime dir (instead of a tcp port) can't be reached by other
+# users or e.g. websites
 
-HOST=127.0.0.1
-PORT=3141
-
-# make sure we are not already listening at that port
-if netstat -tlpn 2>/dev/null | grep -q " $HOST:$PORT "; then
-    exit 1
-fi
+SOCKET=/run/user/$UID/rclip.sock
 
 while true; do
-    nc -l "$HOST" "$PORT" | xclip -sel primary -f | xclip -sel clipboard # -f
+    # nc exits after each connection and doesn't remove the socket
+    rm -f "$SOCKET"
+    nc -lU "$SOCKET" | xclip -sel primary -f | xclip -sel clipboard # -f
 done

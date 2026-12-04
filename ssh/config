@@ -1,8 +1,3 @@
-# part of rclip
-# only do the forwarding when it is an interactive ssh session
-Match exec "is-pid-interactive-ssh $PPID"
-  RemoteForward localhost:3141 localhost:3141
-
 Host poolpiw
   HostName 192.168.0.10
   User pi
@@ -117,3 +112,9 @@ Host miso.europe-west1-d.minecraft-448016
     CheckHostIP=no
 
 # End of Google Compute Engine Section
+
+# part of rclip
+# only do the forwarding for interactive ssh sessions of non-root users
+# (this has to be at the end, so that `user` also sees the User set in the Host blocks above)
+Match !user root exec "is-pid-interactive-ssh $PPID"
+  RemoteForward localhost:3141 /run/user/%i/rclip.sock
