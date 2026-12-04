@@ -111,18 +111,30 @@ function maketar() { tar cvzf "${1%%/}.tar.gz"  "${1%%/}/"; }
 # Create a ZIP archive of a file or folder.
 function makezip() { zip -r "${1%%/}.zip" "$1" ; }
 
+# Run a command, only showing its stdout and stderr if it fails
+# (e.g. to hide non-critical messages chrome prints when opening a url).
+function quiet() {
+    local log ret
+    log=$(mktemp) || return
+    "$@" >"$log" 2>&1
+    ret=$?
+    (( ret )) && cat "$log" >&2
+    rm -f "$log"
+    return $ret
+}
+
 function xo() {
     for file in "$@"; do
         # if we try to open a google storage url, open it in the browser
         if [[ $file = gs://* ]]; then
             file="https://console.cloud.google.com/storage/browser/${file#gs://}"
         fi
-        xdg-open "$file"
+        quiet xdg-open "$file"
     done
 }
 
 function xoxo() {
-    nohup xdg-open "$@" > /dev/null 2>&1
+    quiet xdg-open "$@"
 }
 
 # preserves color when piping jq into less
@@ -136,13 +148,7 @@ function reset-permissions() {
 }
 
 function sm() {
-    local log ret
-    log=$(mktemp) || return
-    xdg-open "https://shortmarks.com/s.php?q=$*" >"$log" 2>&1
-    ret=$?
-    (( ret )) && cat "$log" >&2
-    rm -f "$log"
-    return $ret
+    quiet xdg-open "https://shortmarks.com/s.php?q=$*"
 }
 
 function auto-retry() {
